@@ -205,6 +205,7 @@ const LISTS = [
     title: "Pogled i reka",
     title_en: "Views & the river",
     icon: "🌅",
+    image: "images/lista-pogled.jpg",
     intro: "Mesta za zalazak sunca, reke i pogled na grad.",
     intro_en: "Spots for sunsets, the rivers and views over the city.",
     places: [

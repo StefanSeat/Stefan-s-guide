@@ -60,6 +60,7 @@ const LISTS = [
     title: "Doručak i brunch",
     title_en: "Breakfast & brunch",
     icon: "🍳",
+    image: "images/lista-dorucak.jpg",
     intro: "Za lagana jutra i duge vikend doručke.",
     intro_en: "For slow mornings and long weekend breakfasts.",
     places: [

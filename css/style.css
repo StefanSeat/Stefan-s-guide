@@ -234,6 +234,10 @@ html[lang="en"] .p1 figcaption { padding-right: 14%; }
 .tile:hover { transform: rotate(0) translate(-3px, -3px); box-shadow: 9px 9px 0 var(--red); }
 .tile .ph { position: absolute; inset: 0; }
 .tile .ph > span { bottom: 3.2rem; }
+/* Slika samo iznad natpisa (npr. kad je bitan donji deo slike) */
+.tile.img-above { display: flex; flex-direction: column; }
+.tile.img-above .ph { position: relative; inset: auto; flex: 1; }
+.tile.img-above .tile-label { position: relative; }
 .tile-label {
   position: absolute;
   left: 0;

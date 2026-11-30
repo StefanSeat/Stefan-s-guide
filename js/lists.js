@@ -8,6 +8,8 @@
     title   naslov liste (title_en: na engleskom)
     icon    ilustracija
     image   (opciono) slika za karticu liste, npr. "images/lista-pica.jpg"
+    imageAbove  (opciono) true: slika samo iznad natpisa, ne ispod njega
+    imagePos    (opciono) koji deo slike se vidi, npr. "center 90%" (donji deo)
     intro   jedna ili dve rečenice o listi (intro_en: na engleskom)
     places  mesta redom, svako sa:
               id    id mesta iz data.js
@@ -245,7 +247,9 @@ const LISTS = [
     title: "Kišni dan i aktivnosti",
     title_en: "Rainy day & activities",
     icon: "🎭",
-    image: "images/lista-aktivnosti.jpg",
+    image: "images/lista-aktivnosti.jpg?v=2",
+    imageAbove: true,
+    imagePos: "center 92%",
     intro: "Kad napolju pada kiša ili ti treba nešto drugačije od kafane.",
     intro_en: "When it rains or you want something other than a kafana.",
     places: [

@@ -142,6 +142,7 @@ const LISTS = [
     title: "Kafane i domaća kuhinja",
     title_en: "Kafanas & local food",
     icon: "🍲",
+    image: "images/lista-kafane.jpg",
     intro: "Jagnjetina, roštilj i dobra atmosfera.",
     intro_en: "Lamb, grill and a great atmosphere.",
     places: [

@@ -244,6 +244,7 @@ const LISTS = [
     title: "Kišni dan i aktivnosti",
     title_en: "Rainy day & activities",
     icon: "🎭",
+    image: "images/lista-aktivnosti.jpg",
     intro: "Kad napolju pada kiša ili ti treba nešto drugačije od kafane.",
     intro_en: "When it rains or you want something other than a kafana.",
     places: [

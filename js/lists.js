@@ -22,6 +22,7 @@ const LISTS = [
     title: "Prvi dan u Beogradu",
     title_en: "First day in Belgrade",
     icon: "🏰",
+    image: "images/lista-prvi-dan.jpg",
     intro: "Ako imaš samo jedan dan, idi ovim redom: burek za doručak, šetnja Dorćolom, kafa, Kalemegdan, ručak, Narodni muzej i veče u Skadarliji.",
     intro_en: "If you only have one day, do it in this order: burek for breakfast, a walk through Dorćol, coffee, Kalemegdan, lunch, the National Museum and an evening in Skadarlija.",
     places: [

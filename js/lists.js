@@ -226,6 +226,7 @@ const LISTS = [
     title: "Skrivena i neobična mesta",
     title_en: "Hidden & unusual spots",
     icon: "🗝️",
+    image: "images/lista-skriveno.jpg",
     intro: "Mesta koja ne nađeš slučajno.",
     intro_en: "Places you won't stumble upon by accident.",
     places: [

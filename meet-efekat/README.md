@@ -1,6 +1,8 @@
 # Gest efekat za Google Meet
 
-Gde predjes rukom, postajes anime verzija sebe. V znakom ceo kadar prelazi u efekat.
+Gde predjes rukom, postajes anime verzija sebe. V znakom ceo ti prelazis u efekat.
+Efekat ide **samo na tebe**: AI izdvaja tvoju siluetu, a soba iza tebe ostaje prava
+(taster `p` ili opcija `--ceo-kadar` stavlja efekat i na pozadinu).
 Slika ide u **OBS Virtual Camera**, koju u Meetu biras kao kameru.
 
 ## Instalacija (jednom)
@@ -23,7 +25,7 @@ python efekat.py
 Otvorice se prozor za pregled. U Google Meetu: Podesavanja > Video > Kamera > **OBS Virtual Camera**.
 
 Korisne opcije: `--camera 1` (druga kamera), `--width 960 --height 540` (brze na slabijem racunaru),
-`--no-virtual` (samo probaj, bez Meeta).
+`--no-virtual` (samo probaj, bez Meeta), `--ceo-kadar` (efekat i na pozadinu).
 
 ## Gestovi
 
@@ -31,13 +33,13 @@ Korisne opcije: `--camera 1` (druga kamera), `--width 960 --height 540` (brze na
 |---|---|
 | Otvoren dlan, pomeras ga | "Brises" sliku i otkrivas efekat gde je dlan presao |
 | Samo kaziprst gore | Precizna cetkica (vrh prsta) |
-| V znak, drzi ~1 s | Ceo kadar prelazi u efekat (krug se siri iz ruke), ponovo za povratak |
+| V znak, drzi ~1 s | Ceo ti prelazis u efekat (krug se siri iz ruke), ponovo za povratak |
 | Pesnica, drzi ~1 s | Brise efekat, vraca te u normalu |
 | Palac gore, drzi ~1 s | Sledeci stil |
 
 Zuti krug u pregledu pokazuje koliko jos treba da drzis gest. Tacke na ruci i tekst vidis samo ti, ne idu u Meet.
 
-Tasteri u prozoru: `q` izlaz, `s` stil, `c` obrisi, `f` ceo kadar, `h` sakrij oznake, `m` ogledalo.
+Tasteri u prozoru: `q` izlaz, `s` stil, `c` obrisi, `f` ceo efekat, `p` samo ja / i pozadina, `h` sakrij oznake, `m` ogledalo.
 
 ## Pravi anime izgled (AI model)
 
@@ -66,3 +68,4 @@ Koristi samo svoje lice ili lice osobe koja je pristala, i reci ljudima na poziv
 - **Meet ne vidi OBS kameru**: ugasi i upali Meet tab posle pokretanja skripte.
 - **Crna slika / pogresna kamera**: probaj `--camera 1`.
 - **Ruka se ne prepoznaje**: vise svetla, ruka celom vidljiva u kadru.
+- **Efekat "curi" na pozadinu ili ti fali deo tela**: bolje svetlo spreda i pozadina koja nije iste boje kao odeca.

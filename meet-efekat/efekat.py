@@ -33,6 +33,11 @@ HAND_MODEL_URL = (
     "https://storage.googleapis.com/mediapipe-models/hand_landmarker/"
     "hand_landmarker/float16/latest/hand_landmarker.task"
 )
+SEG_MODEL = os.path.join(MODELS, "selfie_segmenter_landscape.tflite")
+SEG_MODEL_URL = (
+    "https://storage.googleapis.com/mediapipe-models/image_segmenter/"
+    "selfie_segmenter_landscape/float16/latest/selfie_segmenter_landscape.tflite"
+)
 
 
 # ----------------------------------------------------------------------------
@@ -210,19 +215,57 @@ class AsyncStylizer:
 # Ruka i gestovi
 # ----------------------------------------------------------------------------
 
-def ensure_hand_model():
-    if os.path.exists(HAND_MODEL):
+def ensure_model(path, url, what):
+    if os.path.exists(path):
         return
     os.makedirs(MODELS, exist_ok=True)
-    print("Preuzimam model za ruku (jednom, ~8 MB)...")
-    urllib.request.urlretrieve(HAND_MODEL_URL, HAND_MODEL)
+    print("Preuzimam model za %s (samo prvi put)..." % what)
+    urllib.request.urlretrieve(url, path)
+
+
+class PersonSegmenter:
+    """Pravi masku osobe (1 = ti, 0 = pozadina), da efekat ide samo na tebe."""
+
+    def __init__(self):
+        from mediapipe.tasks.python import BaseOptions, vision
+
+        ensure_model(SEG_MODEL, SEG_MODEL_URL, "izdvajanje osobe")
+        opts = vision.ImageSegmenterOptions(
+            base_options=BaseOptions(model_asset_path=SEG_MODEL),
+            running_mode=vision.RunningMode.VIDEO,
+            output_confidence_masks=True,
+            output_category_mask=False,
+        )
+        self.seg = vision.ImageSegmenter.create_from_options(opts)
+        self.t0 = time.time()
+        self.prev = None
+
+    def mask(self, bgr, out_size):
+        """Vraca masku osobe velicine out_size (w, h), float32 0..1, izglacanu kroz vreme."""
+        import mediapipe as mp
+
+        small = cv2.resize(bgr, (256, 144))  # model ionako radi na 256x144
+        rgb = cv2.cvtColor(small, cv2.COLOR_BGR2RGB)
+        ts = int((time.time() - self.t0) * 1000)
+        res = self.seg.segment_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb), ts)
+        m = res.confidence_masks[0].numpy_view()[..., 0].astype(np.float32)
+        m = cv2.resize(m, out_size)
+        # ostrije ivice (model daje mekan prelaz) + smirivanje treperenja izmedju kadrova
+        m = np.clip((m - 0.35) / 0.3, 0, 1)
+        if self.prev is not None and self.prev.shape == m.shape:
+            m = 0.6 * m + 0.4 * self.prev
+        self.prev = m
+        return m
+
+    def close(self):
+        self.seg.close()
 
 
 class HandTracker:
     def __init__(self):
         from mediapipe.tasks.python import BaseOptions, vision
 
-        ensure_hand_model()
+        ensure_model(HAND_MODEL, HAND_MODEL_URL, "ruku")
         opts = vision.HandLandmarkerOptions(
             base_options=BaseOptions(model_asset_path=HAND_MODEL),
             running_mode=vision.RunningMode.VIDEO,
@@ -327,6 +370,11 @@ def main():
     ap.add_argument("--anime-size", type=int, default=512, help="rezolucija za AI (manje = brze)")
     ap.add_argument("--no-virtual", action="store_true", help="samo pregled, bez virtuelne kamere")
     ap.add_argument("--no-preview", action="store_true", help="bez prozora za pregled")
+    ap.add_argument(
+        "--ceo-kadar",
+        action="store_true",
+        help="efekat ide i na pozadinu (podrazumevano je samo na tebi)",
+    )
     args = ap.parse_args()
 
     cap = cv2.VideoCapture(args.camera)
@@ -341,6 +389,8 @@ def main():
     styles = build_styles(args.anime_size)
     stylizer = AsyncStylizer(styles)
     tracker = HandTracker()
+    segmenter = PersonSegmenter()
+    only_me = not args.ceo_kadar
     vcam = open_virtual_cam(w, h, args.fps, not args.no_virtual)
 
     mask = np.zeros((h, w), np.float32)  # 0 = ti, 1 = efekat
@@ -351,7 +401,7 @@ def main():
     fps_t, fps_n, fps = time.time(), 0, 0.0
     diag = math.hypot(w, h)
 
-    print("Radi. Tasteri: q izlaz | s stil | c obrisi | f ceo kadar | h HUD | m ogledalo")
+    print("Radi. Tasteri: q izlaz | s stil | c obrisi | f ceo kadar | p samo ja/sve | h HUD | m ogledalo")
     while True:
         ok, frame = cap.read()
         if not ok:
@@ -417,13 +467,17 @@ def main():
         # spajanje: ti + efekat preko maske, sa mekom ivicom i sjajem na granici
         styled = stylizer.result()
         out = frame
-        if styled is not None and mask.min() >= 1.0:
+        if styled is not None and mask.min() >= 1.0 and not only_me:
             out = styled
         elif styled is not None and mask.max() > 0:
             # racunamo na 1/4 rezolucije pa uvecavamo: mnogo brze, a ivica je ionako meka
             small = cv2.resize(mask, (w // 4, h // 4), interpolation=cv2.INTER_AREA)
             soft_s = cv2.GaussianBlur(small, (0, 0), 2.5)
             edge_s = cv2.GaussianBlur(np.abs(soft_s - small), (0, 0), 1.2)
+            if only_me:  # efekat i sjaj samo tamo gde si ti, pozadina ostaje prava
+                person = segmenter.mask(frame, (w // 4, h // 4))
+                soft_s = soft_s * person
+                edge_s = edge_s * person
             soft = cv2.resize(soft_s, (w, h))
             glow = np.clip(cv2.resize(edge_s, (w, h)) * 3.0, 0, 1)
             # mesanje boja: cv2 radi brze od numpy na celom kadru
@@ -454,8 +508,9 @@ def main():
                     if main_g is not None and g == main_g[0] and progress > 0:
                         c = tuple(main_g[1][9].astype(int))
                         cv2.ellipse(view, c, (40, 40), -90, 0, int(360 * progress), (0, 255, 255), 4)
-                info = "stil: %s | %.0f fps | AI %.0f ms | %s" % (
+                info = "stil: %s | %s | %.0f fps | AI %.0f ms | %s" % (
                     stylizer.name,
+                    "samo ja" if only_me else "ceo kadar",
                     fps,
                     stylizer.ms,
                     "VIRTUELNA KAMERA" if vcam else "samo pregled",
@@ -473,6 +528,9 @@ def main():
                 mask[:] = 0
             if key == ord("f"):
                 full_anim = (now, (w // 2, h // 2), 1 if mask.mean() < 0.95 else -1)
+            if key == ord("p"):
+                only_me = not only_me
+                print("Efekat:", "samo na tebi" if only_me else "ceo kadar")
             if key == ord("h"):
                 show_hud = not show_hud
             if key == ord("m"):
@@ -482,6 +540,7 @@ def main():
 
     stylizer.stop()
     tracker.lm.close()
+    segmenter.close()
     cap.release()
     if vcam is not None:
         vcam.close()
